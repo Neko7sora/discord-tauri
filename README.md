@@ -1,17 +1,24 @@
 # discord-tauri
 
 Tauri 2 + TypeScript + Vite で構築した Discord 向けデスクトップブラウザです。
-現在は `https://discord.com/login` のみをアプリ内 WebView で開き、それ以外の `http/https` 遷移や新規ウィンドウ要求は既定の外部ブラウザへ委譲する構成になっています。
+起動すると枠なしのウィンドウで `https://discord.com/login` を開きます。
 
-## 現在の挙動
+## 操作方法
 
-- 起動時に `discord.com/login` をメインウィンドウで開く
-- ウィンドウタイトルをページタイトルに追従させる
-- `https://discord.com` だけを WebView 内で許可する
-- `discord.com` 以外への `http/https` 通常遷移を外部ブラウザで開く
-- `window.open` などの別窓要求で `discord.com` 以外へ出る場合も外部ブラウザで開く
-- 非 `http/https` スキームの遷移は WebView 内で拒否する
-- Tauri の capability は `main` ウィンドウにだけ割り当て、IPC 権限は付与しない
+- **Discord → 再読み込み** で現在のページを更新します。macOS では `⌘R`、Windows と Linux では `Ctrl+R` も使えます。
+- **Discord → ホームを開く** で Discord のホーム（`https://discord.com/channels/@me`）を開きます。未ログインの場合はログイン画面に移動します。
+
+## リンクの開き方
+
+通常のリンクと別ウィンドウを開くリンクに、同じルールを適用します。
+
+| リンク                                                | 動作                 |
+| ----------------------------------------------------- | -------------------- |
+| `https://discord.com`（ポート省略または 443）         | アプリ内で開く       |
+| その他の HTTP / HTTPS（サブドメインや別ポートを含む） | 既定のブラウザで開く |
+| ユーザー名やパスワードを含む URL、HTTP / HTTPS 以外   | どちらでも開かない   |
+
+Tauri の capability は `main` ウィンドウだけに割り当て、IPC 権限は付与していません。
 
 ## 技術スタック
 
@@ -78,6 +85,14 @@ Tauri アプリとして起動:
 npm run tauri:dev
 ```
 
+## リンクの動作確認
+
+次のコマンドで、ブラウザを起動せずに URL の振り分けをテストできます。
+
+```sh
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+```
+
 ## ビルド
 
 ```powershell
@@ -131,8 +146,8 @@ GitHub Actions の [`.github/workflows/tauri-action.yml`](./.github/workflows/ta
 
 - macOS Apple Silicon（`aarch64-apple-darwin`、`aarch64.dmg`）
 - macOS Intel（`x86_64-apple-darwin`、`x64.dmg`）
-- Ubuntu 24.04
-- Windows
+- Ubuntu 26.04（x86_64 / ARM64）
+- Windows（x86_64 / ARM64）
 
 6ターゲットすべてのビルドと成果物のアップロードが成功すると、GitHub Actions がドラフトリリースを自動公開します。
 
